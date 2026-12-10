@@ -30,13 +30,16 @@ This developer blog is now live as the public index and changelog for everything
 ### RVNA — Self-Hosted Issue Tracker, Service Desk & Wiki
 [RVNA](/projects/rvna/) ([github.com/WarrDoge/RVNA](https://github.com/WarrDoge/RVNA)) received a focused series of importer and security fixes: dashboard gadget error isolation (`994aca2`), linear-time Confluence storage reference rewrites (`8899716`), bounded SLA calendar import parameters (`8e86815`), filter share group isolation (`63f7d79`), and GitLab project configuration audit logging (`6a36272`).
 
-### Supporting Open-Source Utilities
-Alongside the two flagship repos, several focused Go, Rust, and Ruby infrastructure utilities are available publicly:
+### Supporting Open-Source Projects & Utilities
+Alongside the two flagship repos, several active public projects span diagramming, mobile games, framebuffer rendering, VPN tunneling, and AI agent tooling:
 
+- **[too-long-to-draw](/projects/too-long-to-draw/)** ([WarrDoge/too-long-to-draw](https://github.com/WarrDoge/too-long-to-draw)) — Local draw.io-style architecture diagram editor in TypeScript & Bun that converts freehand sketches into clean shapes and connectors on `Space` (`fac38f5`).
+- **[Tak for Android](/projects/tak-game-android/)** ([WarrDoge/tak-game-android](https://github.com/WarrDoge/tak-game-android)) — Open-source Kotlin Tak board game for Android with 3-level AI, PlayTak PTN notation, wooden 3D pieces, and a JVM CLI self-play harness.
+- **[NetSurf No-GUI Renderer](/projects/netsurf/)** ([WarrDoge/netsurf](https://github.com/WarrDoge/netsurf)) — Custom C fork of NetSurf 3.11 targeting the Linux framebuffer without X11/Wayland, extended with CSS `var()`, flex `gap`, `Promise`, `querySelector`, and ES2015 Duktape support.
 - **[tuncat](/projects/tuncat/)** ([WarrDoge/tuncat](https://github.com/WarrDoge/tuncat)) — Pure-Go VPN client for Cisco AnyConnect-compatible gateways with in-process tunnel handling (no external `openconnect` or `openssl` binaries) and automatic secret obscuring in `config.yaml`.
+- **[WarrDoge/skills](/projects/skills/)** ([WarrDoge/skills](https://github.com/WarrDoge/skills)) — Custom AI agent skills (`functional-simplicity`, `no-ai-attribution`, `herdr`, Raspberry Pi/Jetson/SWD-JTAG hardware bring-up) and the `caveman-reinforce` Hermes plugin.
 - **[gomake](/projects/gomake/)** ([WarrDoge/gomake](https://github.com/WarrDoge/gomake)) — Zero-dependency GNU Make port in pure Go for self-contained builds without relying on `/bin/sh`.
 - **[nomad-rs](/projects/nomad-rs/)** ([WarrDoge/nomad-rs](https://github.com/WarrDoge/nomad-rs)) — Clean-room Apache-2.0 reimplementation of HashiCorp Nomad's scheduler, client agent, and server in Rust.
-- **[rbag](/projects/rbag/)** ([WarrDoge/rbag](https://github.com/WarrDoge/rbag)) — PEX-style packaging tool for Ruby that bundles an application and its gems into a single self-executing `.rbag` file.
 
 ## Follow the Live Development Feed
 

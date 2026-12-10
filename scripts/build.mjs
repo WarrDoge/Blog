@@ -283,8 +283,221 @@ function renderFeedRows(items, { showRepoFilter = false } = {}) {
   return `${controls}<ol class="feed-list">${rows}</ol>`;
 }
 
+const CURATED_PROJECTS = {
+  'tak-game-android': {
+    heading: 'Tak for Android — Open-Source Tak Board Game & AI',
+    title: 'Tak for Android — Open-Source Tak Board Game & AI (Kotlin) | WarrDoge',
+    cardSummary:
+      'Open-source Tak board game for Android (Kotlin, GPL-2.0): two-player pass-and-play or 3-level AI opponent, PTN notation, wooden 3D pieces, and a JVM CLI self-play harness.',
+    description:
+      'Tak for Android by WarrDoge: open-source Kotlin implementation of the Tak board game with three AI difficulty levels, PTN notation, and a CLI self-play harness.',
+    keywords: [
+      'Tak board game Android',
+      'Tak game open source',
+      'WarrDoge tak-game-android',
+      'Kotlin Tak AI',
+      'PlayTak PTN',
+    ],
+    specs: [
+      ['Platform', 'Android (Kotlin) + JVM CLI'],
+      ['AI Engine', 'Easy · Medium · Hard'],
+      ['Rules & Notation', 'ustak.org · PlayTak PTN'],
+      ['License', 'GPL-2.0'],
+    ],
+    proseHtml: `
+      <h2>Features</h2>
+      <ul>
+        <li><strong>Two-player &amp; AI modes:</strong> Play two players on one phone or challenge the built-in AI across three difficulty levels (<code>easy</code>, <code>medium</code>, <code>hard</code>).</li>
+        <li><strong>Official rules &amp; tactile board:</strong> Rules, piece counts, and PTN move notation follow <a href="https://ustak.org" rel="noopener">ustak.org</a> and <a href="https://playtak.com" rel="noopener">playtak.com</a>, paired with wooden-styled 3D pieces, marble board textures, and an adaptive launcher icon.</li>
+        <li><strong>Standalone CLI harness:</strong> Replay Portable Tak Notation games, query AI replies, or benchmark AI strength via self-play directly from the terminal.</li>
+      </ul>
+
+      <h2>Build &amp; CLI Self-Play</h2>
+      <pre><code>echo "sdk.dir=$HOME/Android/Sdk" &gt; local.properties
+./gradlew test assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+# Run the JVM CLI harness for PTN analysis &amp; AI self-play
+./gradlew :cli:installDist
+cli/build/install/cli/bin/cli 5 hard black a1 c4 c3
+TAK_DEBUG=1 cli/build/install/cli/bin/cli selfplay 5 hard medium 2</code></pre>
+    `,
+  },
+  'too-long-to-draw': {
+    heading: 'too-long-to-draw — Freehand-to-Diagram Architecture Editor',
+    title: 'too-long-to-draw — Local Freehand Architecture Diagram Editor | WarrDoge',
+    cardSummary:
+      'Local draw.io-inspired architecture diagram editor in TypeScript & Bun: sketch freehand, press Space, and a hybrid recognizer converts strokes into clean shapes and connectors.',
+    description:
+      'too-long-to-draw is a local TypeScript, Bun, and Preact architecture diagram editor that converts freehand sketches into clean shapes and connectors on Space.',
+    keywords: [
+      'too-long-to-draw',
+      'WarrDoge too-long-to-draw',
+      'freehand diagram editor',
+      'architecture diagram tool',
+      'local draw.io alternative',
+      'Bun Preact TypeScript',
+    ],
+    specs: [
+      ['Stack', 'TypeScript · Bun · Preact 11'],
+      ['Validation', 'Zod 4 · Strict TS'],
+      ['Key Feature', 'Freehand Draw Mode → Space'],
+      ['License', 'Apache-2.0'],
+    ],
+    proseHtml: `
+      <h2>Freehand Sketch to Clean Architecture Diagram</h2>
+      <p>
+        <strong>too-long-to-draw</strong> is a local, single-user diagram editor inspired by draw.io and tuned for architecture diagrams. In <strong>draw mode</strong>, sketch boxes, containers, and arrows freehand, press <code>Space</code>, and a hybrid stroke clustering and shape recognizer converts every sketch into clean shapes (<code>rectangle</code>, <code>rounded-rectangle</code>, <code>ellipse</code>, <code>diamond</code>, <code>triangle</code>, <code>parallelogram</code>, <code>hexagon</code>, <code>cylinder</code>, <code>cloud</code>) and straight or orthogonal connectors.
+      </p>
+      <ul>
+        <li><strong>Smart sketching ergonomics:</strong> Hold <code>Ctrl</code> to force squares, favor rectangles over parallelograms cleanly, and automatically adopt contained shapes when placing or resizing a container.</li>
+        <li><strong>Zero build step, single Bun process:</strong> <code>Bun.serve</code> serves both the Preact + Signals frontend and the REST API, saving Zod-validated diagram JSON atomically to <code>./diagrams/</code>.</li>
+        <li><strong>Hardened local API:</strong> Binds strictly to <code>127.0.0.1</code>, enforces <code>Host</code> and <code>Origin</code> checks against DNS rebinding, and uses byte-hash <code>ETag</code> / <code>If-Match</code> concurrency guards so two tabs never clobber each other.</li>
+      </ul>
+
+      <h2>Run Locally</h2>
+      <pre><code>git clone https://github.com/WarrDoge/too-long-to-draw.git
+cd too-long-to-draw
+bun run setup
+bun run dev      # Bun HMR server + editor on http://127.0.0.1:3000
+bun run check    # Biome + tsc (root/core/web) + unit tests</code></pre>
+    `,
+  },
+  netsurf: {
+    heading: 'NetSurf — No-GUI Linux Framebuffer Browser Renderer',
+    title: 'NetSurf No-GUI Linux Framebuffer Browser Renderer (C) | WarrDoge',
+    cardSummary:
+      'Custom C fork of NetSurf 3.11 rendering directly to the Linux framebuffer without X11/Wayland, extended with CSS var(), flex gap, Promise/microtasks, querySelector, and ES2015 Duktape support.',
+    description:
+      'WarrDoge/netsurf: no-GUI Linux framebuffer browser renderer in C (headless-framebuffer) with CSS custom properties, flex gap, Promise, querySelector, and requestAnimationFrame.',
+    keywords: [
+      'NetSurf Linux framebuffer',
+      'no-GUI browser renderer',
+      'headless framebuffer browser',
+      'WarrDoge netsurf',
+      'Linux console web browser',
+      'libcss var()',
+    ],
+    specs: [
+      ['Language', 'C (NetSurf 3.11 + libs)'],
+      ['Frontend', 'No-GUI Linux Framebuffer'],
+      ['Modern Web', 'CSS var() · gap · Promise · DOM'],
+      ['License', 'GPL-2.0'],
+    ],
+    proseHtml: `
+      <h2>Web Rendering Directly on the Linux Framebuffer (No X11 / Wayland)</h2>
+      <p>
+        <strong>WarrDoge/netsurf</strong> builds on the complete NetSurf 3.11 C source tree (<code>libcss</code>, <code>libdom</code>, <code>libhubbub</code>, <code>libnsfb</code>, Duktape) to create a lightweight <strong>no-GUI Linux framebuffer browser renderer</strong> (<code>headless-framebuffer</code>) capable of rendering modern web layouts directly on raw Linux consoles without a display server.
+      </p>
+      <ul>
+        <li><strong>Modern CSS additions:</strong> Added CSS custom properties and <code>var()</code> resolution to <code>libcss</code> alongside <code>row-gap</code> and the <code>gap</code> shorthand in flexbox layout.</li>
+        <li><strong>Modern JavaScript &amp; DOM:</strong> Enabled JavaScript execution by default, added <code>Promise</code> with a microtask queue, implemented <code>querySelector</code>, <code>querySelectorAll</code>, <code>matches</code>, and <code>closest</code>, added <code>Storage</code>, <code>requestAnimationFrame</code>, and missing ES2015 standard library functions for Duktape.</li>
+        <li><strong>Live reflow &amp; Linux VT hygiene:</strong> Rebuilds the box tree when scripts mutate the DOM while keeping the previous box tree drawable mid-reflow, preserves panel modes on shrink, drops input grab when another VT owns the display, and restores console state cleanly on termination signals.</li>
+      </ul>
+
+      <h2>Build from Source</h2>
+      <pre><code>git clone https://github.com/WarrDoge/netsurf.git
+cd netsurf
+make TARGET=framebuffer</code></pre>
+    `,
+  },
+  tuncat: {
+    heading: 'tuncat — Pure-Go AnyConnect VPN & Tunnel Utility',
+    title: 'tuncat — Pure-Go Cisco AnyConnect Tunnel Management Utility | WarrDoge',
+    cardSummary:
+      'Universal tunnel management utility in pure Go inspired by netcat and rclone. Embeds a Cisco AnyConnect-compatible VPN core in-process with zero openconnect or openssl runtime binaries.',
+    description:
+      'tuncat by WarrDoge: pure-Go Cisco AnyConnect-compatible VPN and tunnel utility with in-process TLS/TUN handling, YAML split routes, and automatic config secret obscuring.',
+    keywords: [
+      'tuncat',
+      'WarrDoge tuncat',
+      'Go AnyConnect VPN client',
+      'pure Go OpenConnect alternative',
+      'tunnel management CLI',
+    ],
+    specs: [
+      ['Language', 'Pure Go (single binary)'],
+      ['Protocol', 'Cisco AnyConnect-compatible'],
+      ['Auth', 'PFX Cert + Password (mandatory)'],
+      ['License', 'MIT'],
+    ],
+    proseHtml: `
+      <h2>In-Process Tunnel Management Without External Binaries</h2>
+      <p>
+        Inspired by <code>netcat</code> and <code>rclone</code>, <strong>tuncat</strong> embeds a Cisco AnyConnect-compatible VPN engine directly inside a single Go binary — requiring no external <code>openconnect</code> or <code>openssl</code> runtime executables on Linux, macOS, or Windows.
+      </p>
+      <ul>
+        <li><strong>Drop-in config &amp; CLI workflow:</strong> Supports YAML configuration (<code>./tuncat/config.yaml</code>, <code>~/.tuncat/config.yaml</code>) with <code>split_routes</code>, <code>dns_domains</code>, <code>base_mtu</code>, and <code>verify_url</code> health checks.</li>
+        <li><strong>Automatic secret obscuring:</strong> Run <code>tuncat obscure</code> to generate <code>obscured:...</code> secrets; if a config file holds plaintext <code>password</code> or <code>pfx_password</code>, <code>tuncat</code> automatically rewrites them to obscured values after a successful connection.</li>
+        <li><strong>Cross-platform TUN support:</strong> Works on Linux (<code>/dev/net/tun</code>), macOS, and Windows with administrator privileges.</li>
+      </ul>
+
+      <h2>Quick Start</h2>
+      <pre><code># Obscure credentials for config.yaml
+tuncat obscure
+
+# Connect using your YAML profile (disconnect with Ctrl+C)
+sudo tuncat -config ./tuncat/config.yaml</code></pre>
+    `,
+  },
+  skills: {
+    heading: 'WarrDoge/skills — Custom AI Agent Skills & Hermes Plugins',
+    title: 'WarrDoge/skills — Custom AI Agent Skills, Hardware Triage & Hermes Plugins | WarrDoge',
+    cardSummary:
+      'Reusable AI coding agent skills (functional simplicity, no-AI-attribution git hooks, Herdr multi-agent orchestration, Raspberry Pi / Jetson / SWD-JTAG hardware bring-up) and Hermes plugins.',
+    description:
+      'Installable collection of custom AI agent skills and Hermes plugins from WarrDoge covering clean architecture, no-AI-attribution git hooks, Herdr fleet orchestration, and embedded SBC triage.',
+    keywords: [
+      'WarrDoge skills',
+      'AI agent skills',
+      'Claude Code skills',
+      'Hermes plugins',
+      'Raspberry Pi boot triage skill',
+      'Jetson Orin triage skill',
+      'no-ai-attribution git hooks',
+    ],
+    specs: [
+      ['Skills Included', '7 Curated Agent Skills'],
+      ['Plugins', 'caveman-reinforce (Hermes)'],
+      ['Installers', 'npx skills · skillfish'],
+      ['License', 'Apache-2.0'],
+    ],
+    proseHtml: `
+      <h2>Included Agent Skills</h2>
+      <ul>
+        <li><code>functional-simplicity</code> — Separates actions, calculations, and data during coding work (can auto-load on every session via a <code>SessionStart</code> hook).</li>
+        <li><code>no-ai-attribution</code> — Keeps AI attribution lines out of commits, PRs, docs, and comments, shipping global git hooks that enforce the rule automatically.</li>
+        <li><code>herdr</code> — Drives <a href="https://herdr.dev" rel="noopener">Herdr</a> panes, tabs, and worker agent fleets with worktree-per-writer isolation and stalled-prompt recovery.</li>
+        <li><code>board-console-access</code> — Opens and verifies serial, SSH, netconsole, and USB gadget debug channels on headless single-board computers.</li>
+        <li><code>raspberry-pi-boot-triage</code> — Diagnoses Raspberry Pi 4/5 boot failures from activity LED flash codes to bootloader EEPROM and <code>config.txt</code>.</li>
+        <li><code>jetson-orin-triage</code> — Troubleshoots Jetson Orin Nano/NX/AGX over the J14 debug UART, forced recovery, <code>nvbootctrl</code> A/B slots, and L4T boot logs.</li>
+        <li><code>debug-probe-swd-jtag</code> — Configures Raspberry Pi Debug Probes and CMSIS-DAP/FTDI adapters for UART console vs SWD/JTAG debugging with OpenOCD/GDB.</li>
+      </ul>
+
+      <h2>Hermes Plugins</h2>
+      <ul>
+        <li><code>caveman-reinforce</code> — Re-injects the active caveman verbosity level into every Hermes turn so terse output style never drifts across long sessions.</li>
+      </ul>
+
+      <h2>Install</h2>
+      <pre><code># Install skills with skills CLI or skillfish
+npx skills@latest add WarrDoge/skills
+skillfish add WarrDoge/skills --all --global
+
+# Install the Hermes plugin
+hermes plugins install WarrDoge/skills/hermes-plugins/caveman-reinforce --enable</code></pre>
+    `,
+  },
+};
+
 function renderProjectCard(repo, customSummary = '') {
-  const desc = customSummary || repo.description || repo.readmeSummary || 'Open-source repository by WarrDoge.';
+  const curated = CURATED_PROJECTS[repo.name];
+  const desc =
+    customSummary ||
+    curated?.cardSummary ||
+    repo.description ||
+    repo.readmeSummary ||
+    'Open-source repository by WarrDoge.';
   const latestRel = repo.releases?.[0];
   return `<article class="card">
     <div class="card-title-row">
@@ -680,22 +893,30 @@ curl -fsSL https://raw.githubusercontent.com/WarrDoge/OctOps/main/install.sh | s
 }
 
 function renderGenericProjectPage(repo, config, siteUrl) {
+  const curated = CURATED_PROJECTS[repo.name];
   const summary =
-    repo.description || repo.readmeSummary || `${repo.name} is an open-source project by WarrDoge on GitHub.`;
-  const title = `${repo.name} — ${repo.description || 'Open-Source Project'} | WarrDoge`;
-  const description = `${repo.name} by WarrDoge: ${summary}`.slice(0, 160);
+    curated?.cardSummary ||
+    repo.description ||
+    repo.readmeSummary ||
+    `${repo.name} is an open-source project by WarrDoge on GitHub.`;
+  const heading = curated?.heading || repo.name;
+  const title = curated?.title || `${repo.name} — ${repo.description || 'Open-Source Project'} | WarrDoge`;
+  const description = (curated?.description || `${repo.name} by WarrDoge: ${summary}`).slice(0, 160);
+  const keywords = curated?.keywords || [repo.name, `WarrDoge ${repo.name}`, repo.language, 'open source'].filter(Boolean);
 
   const softwareJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
     name: repo.name,
-    description: summary,
+    alternateName: `WarrDoge/${repo.name}`,
+    description,
     url: canonicalUrl(siteUrl, `/projects/${repo.slug}/`),
     codeRepository: repo.htmlUrl,
     programmingLanguage: repo.language || undefined,
     softwareVersion: repo.releases?.[0]?.tag || undefined,
     dateCreated: repo.createdAt,
     dateModified: repo.pushedAt,
+    keywords,
     author: {
       '@type': 'Person',
       name: config.author.name,
@@ -714,6 +935,23 @@ function renderGenericProjectPage(repo, config, siteUrl) {
     ],
   };
 
+  const specs = curated?.specs || [
+    ['Repository', repo.fullName],
+    ['Language', repo.language || 'Mixed'],
+    ['License', repo.license || 'See repository'],
+    ['Last Push', formatDate(repo.pushedAt)],
+  ];
+
+  const mainSection = curated?.proseHtml
+    ? `<section class="prose section">${curated.proseHtml}</section>`
+    : repo.readmeSummary && repo.readmeSummary !== repo.description
+      ? `<section class="prose section">
+          <h2>Overview</h2>
+          <p>${escapeHtml(repo.readmeSummary)}</p>
+          <p>Full documentation, source files, and installation instructions are maintained at <a href="${escapeHtml(repo.htmlUrl)}" rel="noopener">${escapeHtml(repo.htmlUrl)}</a>.</p>
+        </section>`
+      : '';
+
   const bodyHtml = `
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a> <span>/</span> <a href="/projects/">Projects</a> <span>/</span> <span>${escapeHtml(repo.name)}</span>
@@ -725,30 +963,24 @@ function renderGenericProjectPage(repo, config, siteUrl) {
         ${repo.license ? `<span class="badge">${escapeHtml(repo.license)}</span>` : ''}
         ${repo.releases?.[0] ? `<span class="badge badge-release">${escapeHtml(repo.releases[0].tag)}</span>` : ''}
       </div>
-      <h1>${escapeHtml(repo.name)}</h1>
+      <h1>${escapeHtml(heading)}</h1>
       <p class="page-lead">${escapeHtml(summary)}</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="${escapeHtml(repo.htmlUrl)}" rel="noopener">View WarrDoge/${escapeHtml(repo.name)} on GitHub ↗</a>
-        ${repo.homepage ? `<a class="btn" href="${escapeHtml(repo.homepage)}" rel="noopener">Project Homepage ↗</a>` : ''}
+        ${repo.homepage && !repo.homepage.includes(siteUrl) ? `<a class="btn" href="${escapeHtml(repo.homepage)}" rel="noopener">Project Homepage ↗</a>` : ''}
       </div>
     </header>
 
     <div class="spec-grid">
-      <div class="spec-box"><div class="spec-label">Repository</div><div class="spec-value">${escapeHtml(repo.fullName)}</div></div>
-      <div class="spec-box"><div class="spec-label">Language</div><div class="spec-value">${escapeHtml(repo.language || 'Mixed')}</div></div>
-      <div class="spec-box"><div class="spec-label">License</div><div class="spec-value">${escapeHtml(repo.license || 'See repository')}</div></div>
-      <div class="spec-box"><div class="spec-label">Last Push</div><div class="spec-value">${formatDate(repo.pushedAt)}</div></div>
+      ${specs
+        .map(
+          ([label, val]) =>
+            `<div class="spec-box"><div class="spec-label">${escapeHtml(label)}</div><div class="spec-value">${escapeHtml(val)}</div></div>`
+        )
+        .join('\n      ')}
     </div>
 
-    ${
-      repo.readmeSummary && repo.readmeSummary !== repo.description
-        ? `<section class="prose section">
-            <h2>Overview</h2>
-            <p>${escapeHtml(repo.readmeSummary)}</p>
-            <p>Full documentation, source files, and installation instructions are maintained at <a href="${escapeHtml(repo.htmlUrl)}" rel="noopener">${escapeHtml(repo.htmlUrl)}</a>.</p>
-          </section>`
-        : ''
-    }
+    ${mainSection}
 
     ${
       repo.releases?.length
@@ -793,6 +1025,14 @@ function renderGenericProjectPage(repo, config, siteUrl) {
           </section>`
         : ''
     }
+
+    <div class="repo-banner">
+      <div>
+        <strong>Browse ${escapeHtml(repo.fullName)} on GitHub</strong>
+        <div style="color:var(--ink-muted);font-size:0.92rem">Source code, issue tracker, and full commit log.</div>
+      </div>
+      <a class="btn btn-primary" href="${escapeHtml(repo.htmlUrl)}" rel="noopener">github.com/${escapeHtml(repo.fullName)} ↗</a>
+    </div>
   `;
 
   return renderLayout({
@@ -802,7 +1042,7 @@ function renderGenericProjectPage(repo, config, siteUrl) {
     description,
     routePath: `/projects/${repo.slug}/`,
     navKey: 'projects',
-    keywords: [repo.name, `WarrDoge ${repo.name}`, repo.language, 'open source'].filter(Boolean),
+    keywords,
     jsonLd: [softwareJsonLd, breadcrumbJsonLd],
     modifiedTime: repo.pushedAt,
     bodyHtml,
@@ -1040,10 +1280,13 @@ async function main() {
         'WarrDoge',
         'RVNA',
         'OctOps',
+        'too-long-to-draw',
+        'Tak for Android',
+        'NetSurf Linux framebuffer',
+        'tuncat',
+        'WarrDoge skills',
         'self-hosted Jira alternative',
         'kubectx for Docker',
-        'WireGuard Docker relay',
-        'open source developer blog',
       ],
       jsonLd: [websiteJsonLd, personJsonLd],
       modifiedTime: feed.syncedAt,
@@ -1129,7 +1372,7 @@ async function main() {
       priority = '1.0';
     } else {
       html = renderGenericProjectPage(repo, config, siteUrl);
-      priority = repo.highlighted ? '0.8' : '0.6';
+      priority = CURATED_PROJECTS[repo.name] ? '0.9' : repo.highlighted ? '0.8' : '0.6';
     }
     await writePage(`projects/${repo.slug}/index.html`, html);
     registerUrl(`/projects/${repo.slug}/`, repo.pushedAt, priority, 'weekly');
@@ -1341,7 +1584,11 @@ async function main() {
       <ul>
         <li><a href="/projects/rvna/"><strong>RVNA</strong></a> (<a href="https://github.com/WarrDoge/RVNA" rel="noopener">WarrDoge/RVNA</a>) — Self-hosted issue tracker, service desk, and wiki replacing Jira, Jira Service Management, and Confluence in a single SvelteKit + PostgreSQL 17 app.</li>
         <li><a href="/projects/octops/"><strong>OctOps</strong></a> (<a href="https://github.com/WarrDoge/OctOps" rel="noopener">WarrDoge/OctOps</a>) — Remote Linux Docker management over a WireGuard relay with <code>kubectx</code>-style context switching, zero SSH, and Gobra-verified rules.</li>
-        <li><a href="/projects/tuncat/"><strong>tuncat</strong></a> (<a href="https://github.com/WarrDoge/tuncat" rel="noopener">WarrDoge/tuncat</a>) — Pure-Go AnyConnect-compatible tunnel management utility.</li>
+        <li><a href="/projects/too-long-to-draw/"><strong>too-long-to-draw</strong></a> (<a href="https://github.com/WarrDoge/too-long-to-draw" rel="noopener">WarrDoge/too-long-to-draw</a>) — Local draw.io-style architecture diagram editor in TypeScript &amp; Bun that converts freehand sketches to clean shapes on Space.</li>
+        <li><a href="/projects/tak-game-android/"><strong>Tak for Android</strong></a> (<a href="https://github.com/WarrDoge/tak-game-android" rel="noopener">WarrDoge/tak-game-android</a>) — Open-source Kotlin Tak board game with 3-level AI, PlayTak PTN notation, and a CLI self-play harness.</li>
+        <li><a href="/projects/netsurf/"><strong>NetSurf (No-GUI Framebuffer)</strong></a> (<a href="https://github.com/WarrDoge/netsurf" rel="noopener">WarrDoge/netsurf</a>) — Linux framebuffer browser renderer in C extended with CSS <code>var()</code>, flex <code>gap</code>, <code>Promise</code>, <code>querySelector</code>, and ES2015 Duktape support.</li>
+        <li><a href="/projects/tuncat/"><strong>tuncat</strong></a> (<a href="https://github.com/WarrDoge/tuncat" rel="noopener">WarrDoge/tuncat</a>) — Pure-Go Cisco AnyConnect-compatible VPN and tunnel utility with automatic secret obscuring.</li>
+        <li><a href="/projects/skills/"><strong>skills</strong></a> (<a href="https://github.com/WarrDoge/skills" rel="noopener">WarrDoge/skills</a>) — Custom AI agent skills (functional simplicity, no-AI-attribution git hooks, Herdr orchestration, Pi/Jetson/SWD-JTAG bring-up) and Hermes plugins.</li>
         <li><a href="/projects/gomake/"><strong>gomake</strong></a> (<a href="https://github.com/WarrDoge/gomake" rel="noopener">WarrDoge/gomake</a>) — Dependency-free GNU Make port in pure Go.</li>
         <li><a href="/projects/nomad-rs/"><strong>nomad-rs</strong></a> (<a href="https://github.com/WarrDoge/nomad-rs" rel="noopener">WarrDoge/nomad-rs</a>) — Apache-2.0 Nomad rewrite in Rust.</li>
       </ul>
@@ -1515,7 +1762,7 @@ ${posts.map((p) => `- [${p.title}](${siteUrl}/posts/${p.slug}/): ${p.description
 
 ${highlightedRepos
   .filter((r) => r.name !== 'RVNA' && r.name !== 'OctOps')
-  .map((r) => `- [${r.name}](${siteUrl}/projects/${r.slug}/): ${r.description || r.readmeSummary || r.htmlUrl} (${r.htmlUrl})`)
+  .map((r) => `- [${r.name}](${siteUrl}/projects/${r.slug}/): ${CURATED_PROJECTS[r.name]?.cardSummary || r.description || r.readmeSummary || r.htmlUrl} (${r.htmlUrl})`)
   .join('\n')}
 
 ## Feeds & Discovery

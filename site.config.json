@@ -1,7 +1,7 @@
 {
   "siteName": "WarrDoge DevLog",
-  "siteTitle": "WarrDoge — Open-Source Infrastructure, RVNA & OctOps Developer Blog",
-  "tagline": "Engineering notes, release logs, and live development feed from Denys Dudko (@WarrDoge) — creator of RVNA and OctOps.",
+  "siteTitle": "WarrDoge — Open-Source Infrastructure, RVNA, OctOps & Developer Tools",
+  "tagline": "Engineering notes, project hubs, and live GitHub development feed from Denys Dudko (@WarrDoge) — RVNA, OctOps, too-long-to-draw, Tak for Android, no-GUI NetSurf, tuncat, and custom agent skills.",
   "author": {
     "name": "Denys Dudko",
     "handle": "WarrDoge",
@@ -19,14 +19,14 @@
   "highlightedRepos": [
     "RVNA",
     "OctOps",
+    "too-long-to-draw",
+    "tak-game-android",
+    "netsurf",
     "tuncat",
+    "skills",
     "gomake",
     "nomad-rs",
-    "too-long-to-draw",
-    "rbag",
-    "go-infra",
-    "sslcon",
-    "frp-operator"
+    "rbag"
   ],
   "excludedRepos": [
     "Blog"
