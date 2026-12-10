@@ -50,6 +50,11 @@ web_modules/
 # Optional npm cache directory
 .npm
 
+# Build output
+dist/
+.wrangler/
+.cloudflare/
+
 # Optional eslint cache
 .eslintcache
 

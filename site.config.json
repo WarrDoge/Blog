@@ -1,0 +1,34 @@
+{
+  "siteName": "WarrDoge DevLog",
+  "siteTitle": "WarrDoge — Open-Source Infrastructure, RVNA & OctOps Developer Blog",
+  "tagline": "Engineering notes, release logs, and live development feed from Denys Dudko (@WarrDoge) — creator of RVNA and OctOps.",
+  "author": {
+    "name": "Denys Dudko",
+    "handle": "WarrDoge",
+    "github": "https://github.com/WarrDoge",
+    "email": "warr.doge@gmail.com"
+  },
+  "siteUrl": "https://blog.warrdoge.workers.dev",
+  "workerName": "blog",
+  "githubUsername": "WarrDoge",
+  "googleSiteVerification": "",
+  "featuredRepos": [
+    "RVNA",
+    "OctOps"
+  ],
+  "highlightedRepos": [
+    "RVNA",
+    "OctOps",
+    "tuncat",
+    "gomake",
+    "nomad-rs",
+    "too-long-to-draw",
+    "rbag",
+    "go-infra",
+    "sslcon",
+    "frp-operator"
+  ],
+  "excludedRepos": [
+    "Blog"
+  ]
+}
