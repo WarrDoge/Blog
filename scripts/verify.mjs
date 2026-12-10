@@ -52,7 +52,9 @@ async function main() {
   }
 
   const allFiles = await walk(DIST);
-  const htmlFiles = allFiles.filter((f) => f.endsWith('.html'));
+  const htmlFiles = allFiles.filter(
+    (f) => f.endsWith('.html') && !/^google[a-f0-9]+\.html$/i.test(path.basename(f))
+  );
   const titles = new Map();
   let jsonLdCount = 0;
 
