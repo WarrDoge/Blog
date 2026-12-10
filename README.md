@@ -2,7 +2,7 @@
 
 Static developer blog and live open-source project hub for **Denys Dudko (`@WarrDoge`)**, built to make **[RVNA](https://github.com/WarrDoge/RVNA)**, **[OctOps](https://github.com/WarrDoge/OctOps)**, and other public GitHub repositories fast to discover and index on Google.
 
-- **Live site:** https://blog.warrdoge.workers.dev
+- **Live site:** https://warrdoge.dev
 - **Projects indexed:** `/projects/rvna/`, `/projects/octops/`, plus public repos from `github.com/WarrDoge`
 - **Feeds & discovery:** `/sitemap.xml`, `/robots.txt`, `/rss.xml`, `/atom.xml`, `/llms.txt`
 
