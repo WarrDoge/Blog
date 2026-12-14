@@ -11,6 +11,7 @@
   "siteUrl": "https://warrdoge.dev",
   "workerName": "blog",
   "githubUsername": "WarrDoge",
+  "manifestsRepo": "Manifests",
   "googleSiteVerification": "TXrQalJ0CAcZDJcaaQXfROZJIpMDNQUohSLGcm3LFIw",
   "featuredRepos": [
     "RVNA",
@@ -29,6 +30,7 @@
     "rbag"
   ],
   "excludedRepos": [
-    "Blog"
+    "Blog",
+    "Manifests"
   ]
 }

@@ -28,6 +28,8 @@ async function main() {
     'projects/index.html',
     'projects/rvna/index.html',
     'projects/octops/index.html',
+    'manifests/index.html',
+    'manifests/concept-architect/index.html',
     'posts/index.html',
     'feed/index.html',
     'about/index.html',
@@ -104,6 +106,11 @@ async function main() {
   assert(new Set(locs).size === locs.length, 'sitemap.xml contains duplicate <loc>');
   assert(locs.some((u) => u.endsWith('/projects/rvna/')), 'sitemap missing /projects/rvna/');
   assert(locs.some((u) => u.endsWith('/projects/octops/')), 'sitemap missing /projects/octops/');
+  assert(locs.some((u) => u.endsWith('/manifests/')), 'sitemap missing /manifests/');
+  assert(
+    locs.some((u) => u.endsWith('/manifests/concept-architect/')),
+    'sitemap missing /manifests/concept-architect/'
+  );
 
   const robots = await fs.readFile(path.join(DIST, 'robots.txt'), 'utf8');
   assert(robots.includes('Allow: /') && robots.includes('Sitemap: https://'), 'robots.txt malformed');

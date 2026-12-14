@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(ROOT, 'site.config.json');
 const OUTPUT_PATH = path.join(ROOT, 'data', 'github-feed.json');
+const MANIFESTS_OUTPUT_PATH = path.join(ROOT, 'data', 'manifests.json');
 
 function resolveToken() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN.trim();
@@ -101,6 +102,86 @@ function cleanReadmeLead(markdown) {
     .filter((p) => p.length > 35 && !/^https?:\/\//i.test(p));
 
   return picked.slice(0, 2).join(' ').slice(0, 420);
+}
+
+async function syncManifests(config) {
+  const username = config.githubUsername;
+  const repoName = config.manifestsRepo || 'Manifests';
+  const repoUrl = `https://github.com/${username}/${repoName}`;
+
+  let items = [];
+  let source = 'github';
+
+  try {
+    const entries = await ghFetch(`/repos/${username}/${repoName}/contents/manifests`, {
+      optional: true,
+    });
+    if (Array.isArray(entries)) {
+      const mdFiles = entries
+        .filter((e) => e.type === 'file' && e.name.endsWith('.md'))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      for (const entry of mdFiles) {
+        const fileData = await ghFetch(`/repos/${username}/${repoName}/contents/${entry.path}`);
+        const rawMarkdown = fileData?.content
+          ? Buffer.from(fileData.content, 'base64').toString('utf8')
+          : '';
+        if (!rawMarkdown.trim()) continue;
+        items.push({
+          filename: entry.name,
+          path: entry.path,
+          sha: fileData.sha || entry.sha || '',
+          htmlUrl: fileData.html_url || `${repoUrl}/blob/main/${entry.path}`,
+          rawMarkdown,
+        });
+      }
+    }
+  } catch (err) {
+    console.warn(`GitHub manifests sync warning: ${err.message}`);
+  }
+
+  // Optional local sibling fallback when working before pushing to GitHub
+  if (items.length === 0) {
+    const localDir = process.env.MANIFESTS_DIR || path.resolve(ROOT, '..', repoName, 'manifests');
+    try {
+      const files = (await fs.readdir(localDir))
+        .filter((f) => f.endsWith('.md'))
+        .sort((a, b) => a.localeCompare(b));
+      for (const file of files) {
+        const rawMarkdown = await fs.readFile(path.join(localDir, file), 'utf8');
+        items.push({
+          filename: file,
+          path: `manifests/${file}`,
+          sha: '',
+          htmlUrl: `${repoUrl}/blob/main/manifests/${file}`,
+          rawMarkdown,
+        });
+      }
+      if (items.length > 0) source = 'local';
+    } catch {
+      // Ignore missing local directory (e.g., CI environment)
+    }
+  }
+
+  if (items.length === 0) {
+    try {
+      await fs.access(MANIFESTS_OUTPUT_PATH);
+      console.warn('No manifests fetched; keeping existing cached data/manifests.json.');
+      return;
+    } catch {
+      // Write empty manifest index so build stays predictable
+    }
+  }
+
+  const payload = {
+    syncedAt: new Date().toISOString(),
+    repo: `${username}/${repoName}`,
+    repoUrl,
+    items,
+  };
+  await fs.mkdir(path.dirname(MANIFESTS_OUTPUT_PATH), { recursive: true });
+  await fs.writeFile(MANIFESTS_OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  console.log(`Wrote ${MANIFESTS_OUTPUT_PATH}: ${items.length} manifesto(s) from ${source}.`);
 }
 
 async function main() {
@@ -259,6 +340,8 @@ async function main() {
   console.log(
     `Wrote ${OUTPUT_PATH}: ${enrichedRepos.length} public repos, ${payload.activity.length} feed items.`
   );
+
+  await syncManifests(config);
 }
 
 main().catch(async (err) => {

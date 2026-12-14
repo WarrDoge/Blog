@@ -11,6 +11,7 @@ const DIST = path.join(ROOT, 'dist');
 const STATIC_DIR = path.join(ROOT, 'static');
 const POSTS_DIR = path.join(ROOT, 'content', 'posts');
 const FEED_PATH = path.join(ROOT, 'data', 'github-feed.json');
+const MANIFESTS_DATA_PATH = path.join(ROOT, 'data', 'manifests.json');
 const CONFIG_PATH = path.join(ROOT, 'site.config.json');
 
 marked.setOptions({
@@ -130,6 +131,7 @@ function renderLayout({
   const navItems = [
     { key: 'home', href: '/', label: 'Home' },
     { key: 'projects', href: '/projects/', label: 'Projects' },
+    { key: 'manifests', href: '/manifests/', label: 'Manifests' },
     { key: 'posts', href: '/posts/', label: 'Writing' },
     { key: 'feed', href: '/feed/', label: 'Dev Feed' },
     { key: 'about', href: '/about/', label: 'About' },
@@ -217,6 +219,7 @@ function renderLayout({
       <div class="footer-links">
         <a href="/projects/rvna/">RVNA</a>
         <a href="/projects/octops/">OctOps</a>
+        <a href="/manifests/">Manifests</a>
         <a href="/feed/">Dev Feed</a>
         <a href="/rss.xml">RSS</a>
         <a href="/atom.xml">Atom</a>
@@ -1049,6 +1052,197 @@ function renderGenericProjectPage(repo, config, siteUrl) {
   });
 }
 
+function formatManifestNumber(n) {
+  return String(n ?? 1).padStart(2, '0');
+}
+
+function renderEffortWidget(effort) {
+  const total = effort.reduce((sum, e) => sum + (Number(e.share) || 0), 0) || 100;
+  const segments = effort
+    .map((e, idx) => {
+      const pct = (((Number(e.share) || 0) / total) * 100).toFixed(2);
+      return `<div class="effort-seg effort-seg-${idx % 3}" style="width:${pct}%" title="${escapeHtml(e.label)}: ${escapeHtml(e.display || `${e.share}%`)}"></div>`;
+    })
+    .join('');
+
+  const legend = effort
+    .map(
+      (e, idx) => `<div class="effort-legend-item">
+        <div class="effort-legend-head">
+          <span class="effort-swatch effort-seg-${idx % 3}"></span>
+          <span>${escapeHtml(e.label)}</span>
+          <span class="effort-share">${escapeHtml(e.display || `${e.share}%`)}</span>
+        </div>
+      </div>`
+    )
+    .join('\n');
+
+  return `<figure class="effort-widget" aria-label="Post-AI software effort distribution">
+    <div class="effort-bar" role="img" aria-label="${escapeHtml(effort.map((e) => `${e.label} ${e.display || `${e.share}%`}`).join(', '))}">${segments}</div>
+    <figcaption class="effort-legend">${legend}</figcaption>
+  </figure>`;
+}
+
+function enhanceManifestoHtml(html, meta) {
+  let out = html;
+
+  // 1. Upgrade core "Left over right" values list + closing blockquote into a Manifesto Values Tablet
+  if (Array.isArray(meta.values) && meta.values.length > 0) {
+    const tabletHtml = `<section class="manifesto-tablet" aria-label="Core values">
+      <ul class="manifesto-tablet-list">
+        ${meta.values
+          .map(
+            (v) => `<li class="manifesto-tablet-row">
+              <span class="mv-left">${escapeHtml(v.left)}</span>
+              <span class="mv-over">over</span>
+              <span class="mv-right">${escapeHtml(v.right)}</span>
+            </li>`
+          )
+          .join('\n')}
+      </ul>
+      ${meta.valuesClosing ? `<p class="manifesto-tablet-closing">${escapeHtml(meta.valuesClosing)}</p>` : ''}
+    </section>`;
+
+    const valuesBlockRegex =
+      /<ul>\s*(?:<li>\s*<strong>[^<]+<\/strong>\s+over\s+[\s\S]*?<\/li>\s*)+<\/ul>(?:\s*<blockquote>[\s\S]*?<\/blockquote>)?/i;
+    if (valuesBlockRegex.test(out)) {
+      out = out.replace(valuesBlockRegex, tabletHtml);
+    } else {
+      out = `${tabletHtml}\n${out}`;
+    }
+  }
+
+  // 2. Insert visual Effort Breakdown bar right before the first table
+  if (Array.isArray(meta.effort) && meta.effort.length > 0) {
+    const widget = renderEffortWidget(meta.effort);
+    if (out.includes('<table>')) {
+      out = out.replace('<table>', `${widget}\n<table>`);
+    }
+  }
+
+  // 3. Upgrade ordered list under any "Principles" section into numbered manifesto principle cards
+  out = out.replace(
+    /(<h2[^>]*>[^<]*Principles[^<]*<\/h2>\s*)<ol>/i,
+    '$1<ol class="principles-list">'
+  );
+
+  // 4. Upgrade paired H3 failure modes under any "Traps" section into side-by-side cards
+  out = out.replace(
+    /(<h2[^>]*>[^<]*Traps[^<]*<\/h2>\s*(?:<p>[\s\S]*?<\/p>\s*)?)((?:<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>\s*){2})/i,
+    (_, heading, cardsBlock) => {
+      const cards = [];
+      const cardRe = /(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)/gi;
+      let m;
+      while ((m = cardRe.exec(cardsBlock)) !== null) {
+        cards.push(`<div class="trap-card">${m[1]}</div>`);
+      }
+      return `${heading}<div class="traps-grid">${cards.join('\n')}</div>\n`;
+    }
+  );
+
+  return out;
+}
+
+function renderManifestoCard(m) {
+  const num = formatManifestNumber(m.number);
+  const previewValues = m.values.slice(0, 4);
+  return `<article class="manifesto-card">
+    <div class="meta-row">
+      <span class="badge badge-accent">Manifesto № ${num} · v${escapeHtml(m.version)}</span>
+      <time datetime="${escapeHtml(m.date)}">${formatDateLong(m.date)}</time>
+      <span>${escapeHtml(m.readTime)}</span>
+      ${m.tags.slice(0, 2).map((t) => `<span class="badge">${escapeHtml(t)}</span>`).join('')}
+    </div>
+    <h3><a href="/manifests/${escapeHtml(m.slug)}/">${escapeHtml(m.title)}</a></h3>
+    <p class="manifesto-subtitle">${escapeHtml(m.subtitle || m.description)}</p>
+    ${
+      previewValues.length
+        ? `<ul class="manifesto-preview-values" aria-label="Core values preview">
+            ${previewValues
+              .map(
+                (v) =>
+                  `<li><strong>${escapeHtml(v.left)}</strong> <span class="mv-over">over</span> <span>${escapeHtml(v.right)}</span></li>`
+              )
+              .join('\n')}
+          </ul>`
+        : ''
+    }
+    <div class="card-links">
+      <a href="/manifests/${escapeHtml(m.slug)}/">Read manifesto →</a>
+      <a href="${escapeHtml(m.sourceUrl)}" rel="noopener">Source on GitHub ↗</a>
+    </div>
+  </article>`;
+}
+
+async function loadManifests(config) {
+  const repoName = config.manifestsRepo || 'Manifests';
+  const repoUrl = `https://github.com/${config.githubUsername}/${repoName}`;
+  let rawItems = [];
+
+  try {
+    const data = JSON.parse(await fs.readFile(MANIFESTS_DATA_PATH, 'utf8'));
+    if (Array.isArray(data.items)) {
+      rawItems = data.items;
+    }
+  } catch {
+    // Fallback to sibling local repo if data/manifests.json is absent
+    const localDir = process.env.MANIFESTS_DIR || path.resolve(ROOT, '..', repoName, 'manifests');
+    try {
+      const files = (await fs.readdir(localDir)).filter((f) => f.endsWith('.md')).sort();
+      for (const file of files) {
+        const rawMarkdown = await fs.readFile(path.join(localDir, file), 'utf8');
+        rawItems.push({
+          filename: file,
+          path: `manifests/${file}`,
+          htmlUrl: `${repoUrl}/blob/main/manifests/${file}`,
+          rawMarkdown,
+        });
+      }
+    } catch {
+      return [];
+    }
+  }
+
+  const manifests = [];
+  for (const item of rawItems) {
+    const { data, content } = matter(item.rawMarkdown || '');
+    const slug = data.slug || item.filename.replace(/\.md$/, '');
+    const bodyWithoutH1 = content.replace(/^\s*#\s+[^\r\n]+\r?\n+/, '');
+    const rawHtml = marked.parse(bodyWithoutH1);
+    const html = enhanceManifestoHtml(rawHtml, data);
+
+    manifests.push({
+      number: Number(data.number) || manifests.length + 1,
+      slug,
+      title: data.title || slug,
+      shortTitle: data.shortTitle || data.title || slug,
+      subtitle: data.subtitle || '',
+      version: String(data.version || '1.0'),
+      description: data.description || data.subtitle || '',
+      date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
+      updated: data.updated
+        ? new Date(data.updated).toISOString()
+        : data.date
+          ? new Date(data.date).toISOString()
+          : new Date().toISOString(),
+      author: data.author || `${config.author.name} (@${config.author.handle})`,
+      tags: Array.isArray(data.tags) ? data.tags : [],
+      keywords: Array.isArray(data.keywords) ? data.keywords : [],
+      values: Array.isArray(data.values) ? data.values : [],
+      valuesClosing: data.valuesClosing || '',
+      effort: Array.isArray(data.effort) ? data.effort : [],
+      ogImage: data.ogImage || '/images/og-default.png',
+      readTime: readingTime(bodyWithoutH1),
+      sourceUrl: item.htmlUrl || `${repoUrl}/blob/main/manifests/${item.filename}`,
+      repoUrl,
+      html,
+    });
+  }
+
+  manifests.sort((a, b) => a.number - b.number);
+  return manifests;
+}
+
 async function loadPosts() {
   let files = [];
   try {
@@ -1091,6 +1285,7 @@ async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
   const feed = JSON.parse(await fs.readFile(FEED_PATH, 'utf8'));
   const posts = await loadPosts();
+  const manifests = await loadManifests(config);
   const siteUrl = (process.env.SITE_URL || config.siteUrl).replace(/\/+$/, '');
 
   // Clean & recreate dist/
@@ -1217,6 +1412,25 @@ async function main() {
         }
       </div>
     </section>
+
+    ${
+      manifests.length
+        ? `<section class="section" aria-labelledby="manifests-heading">
+            <div class="section-head">
+              <h2 id="manifests-heading">Manifests</h2>
+              <a class="section-link" href="/manifests/">All ${manifests.length} manifesto${manifests.length === 1 ? '' : 's'} →</a>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:1.25rem">
+              ${manifests
+                .slice()
+                .reverse()
+                .slice(0, 2)
+                .map((m) => renderManifestoCard(m))
+                .join('\n')}
+            </div>
+          </section>`
+        : ''
+    }
 
     <section class="section" aria-labelledby="writing-heading">
       <div class="section-head">
@@ -1378,7 +1592,162 @@ async function main() {
     registerUrl(`/projects/${repo.slug}/`, repo.pushedAt, priority, 'weekly');
   }
 
-  // 4. Posts Index (/posts/)
+  // 4. Manifests Index (/manifests/) & Individual Manifests (/manifests/<slug>/)
+  const manifestsRepoUrl = `https://github.com/${config.githubUsername}/${config.manifestsRepo || 'Manifests'}`;
+  const manifestsCollectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Manifests by WarrDoge',
+    url: canonicalUrl(siteUrl, '/manifests/'),
+    description:
+      'Position papers and engineering manifestos on post-AI software craft, concept architecture, and restraint by Denys Dudko (@WarrDoge).',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: manifests.map((m, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: m.title,
+        url: canonicalUrl(siteUrl, `/manifests/${m.slug}/`),
+      })),
+    },
+  };
+
+  const manifestsIndexBody = `
+    <header class="page-header">
+      <span class="badge badge-accent">${manifests.length} Published Manifesto${manifests.length === 1 ? '' : 's'}</span>
+      <h1>Manifests</h1>
+      <p class="page-lead">
+        Short, opinionated position papers and engineering credos on how we design, scope, and ship software in the post-AI era — inspired by the Agile Manifesto and the Unix tradition.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="${escapeHtml(manifestsRepoUrl)}" rel="noopener">WarrDoge/Manifests on GitHub ↗</a>
+        <a class="btn" href="/rss.xml">Subscribe via RSS</a>
+      </div>
+    </header>
+    <section class="section" style="display:flex;flex-direction:column;gap:1.25rem">
+      ${manifests.map((m) => renderManifestoCard(m)).join('\n')}
+    </section>
+  `;
+
+  await writePage(
+    'manifests/index.html',
+    renderLayout({
+      config,
+      siteUrl,
+      title: 'Manifests — Post-AI Engineering & Concept Architecture | WarrDoge',
+      description:
+        'Engineering manifestos and position papers by Denys Dudko (@WarrDoge), starting with The Concept Architect Manifesto.',
+      routePath: '/manifests/',
+      navKey: 'manifests',
+      keywords: [
+        'WarrDoge Manifests',
+        'Concept Architect Manifesto',
+        'post-AI software engineering',
+        'engineering manifesto',
+      ],
+      jsonLd: [manifestsCollectionJsonLd],
+      modifiedTime: manifests[manifests.length - 1]?.updated || feed.syncedAt,
+      bodyHtml: manifestsIndexBody,
+    })
+  );
+  registerUrl('/manifests/', manifests[manifests.length - 1]?.updated || feed.syncedAt, '0.9', 'weekly');
+
+  for (const m of manifests) {
+    const num = formatManifestNumber(m.number);
+    const manifestoJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: m.title,
+      alternativeHeadline: m.subtitle || undefined,
+      description: m.description,
+      url: canonicalUrl(siteUrl, `/manifests/${m.slug}/`),
+      image: `${siteUrl}${m.ogImage}`,
+      datePublished: m.date,
+      dateModified: m.updated,
+      version: m.version,
+      author: {
+        '@type': 'Person',
+        name: config.author.name,
+        alternateName: config.author.handle,
+        url: config.author.github,
+      },
+      publisher: {
+        '@type': 'Person',
+        name: config.author.name,
+        url: canonicalUrl(siteUrl, '/'),
+      },
+      keywords: [...new Set([...m.tags, ...m.keywords])].join(', '),
+    };
+
+    const breadcrumbJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl(siteUrl, '/') },
+        { '@type': 'ListItem', position: 2, name: 'Manifests', item: canonicalUrl(siteUrl, '/manifests/') },
+        { '@type': 'ListItem', position: 3, name: m.shortTitle, item: canonicalUrl(siteUrl, `/manifests/${m.slug}/`) },
+      ],
+    };
+
+    const manifestoBody = `
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> <span>/</span> <a href="/manifests/">Manifests</a> <span>/</span> <span>${escapeHtml(m.shortTitle)}</span>
+      </nav>
+      <article>
+        <header class="manifesto-masthead">
+          <div class="meta-row">
+            <span class="badge badge-accent">Manifesto № ${num} · v${escapeHtml(m.version)}</span>
+            <time datetime="${escapeHtml(m.date)}">${formatDateLong(m.date)}</time>
+            <span>${escapeHtml(m.readTime)}</span>
+            ${m.tags.map((t) => `<span class="badge">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <h1>${escapeHtml(m.title)}</h1>
+          ${m.subtitle ? `<p class="page-lead">${escapeHtml(m.subtitle)}</p>` : ''}
+          <div class="hero-actions">
+            <a class="btn" href="${escapeHtml(m.sourceUrl)}" rel="noopener">Canonical Markdown on GitHub ↗</a>
+            <a class="btn" href="/manifests/">All Manifests</a>
+          </div>
+        </header>
+
+        <div class="prose manifesto-prose">
+          ${m.html}
+        </div>
+
+        <aside class="repo-banner" aria-label="Manifesto source repository">
+          <div>
+            <strong>Canonical Source: ${escapeHtml(config.githubUsername)}/${escapeHtml(config.manifestsRepo || 'Manifests')}</strong>
+            <div style="color:var(--ink-muted);font-size:0.92rem">Manifestos are versioned in plain Markdown on GitHub. Open an issue or PR to challenge a principle.</div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn" href="/manifests/">All Manifests</a>
+            <a class="btn btn-primary" href="${escapeHtml(m.sourceUrl)}" rel="noopener">View on GitHub ↗</a>
+          </div>
+        </aside>
+      </article>
+    `;
+
+    await writePage(
+      `manifests/${m.slug}/index.html`,
+      renderLayout({
+        config,
+        siteUrl,
+        title: `${m.title} | WarrDoge`,
+        description: m.description,
+        routePath: `/manifests/${m.slug}/`,
+        navKey: 'manifests',
+        ogType: 'article',
+        ogImage: m.ogImage,
+        keywords: [...new Set([...m.tags, ...m.keywords])],
+        jsonLd: [manifestoJsonLd, breadcrumbJsonLd],
+        publishedTime: m.date,
+        modifiedTime: m.updated,
+        bodyHtml: manifestoBody,
+      })
+    );
+    registerUrl(`/manifests/${m.slug}/`, m.updated, '0.95', 'monthly');
+  }
+
+  // 5. Posts Index (/posts/)
   const postsIndexBody = `
     <header class="page-header">
       <span class="badge badge-accent">${posts.length} Articles</span>
@@ -1637,6 +2006,7 @@ async function main() {
           <p class="hero-lead">Head back to the project hubs for RVNA and OctOps, or browse the live GitHub development feed.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/">Home</a>
+            <a class="btn" href="/manifests/">Manifests</a>
             <a class="btn" href="/projects/rvna/">RVNA</a>
             <a class="btn" href="/projects/octops/">OctOps</a>
             <a class="btn" href="/feed/">Dev Feed</a>
@@ -1671,8 +2041,15 @@ Sitemap: ${siteUrl}/sitemap.xml
 `;
   await writePage('robots.txt', robotsTxt);
 
-  // 11. RSS 2.0 & Atom 1.0 (combine blog posts + GitHub releases)
+  // 11. RSS 2.0 & Atom 1.0 (combine manifests + blog posts + GitHub releases)
   const feedItems = [
+    ...manifests.map((m) => ({
+      title: `${m.title} (Manifesto № ${formatManifestNumber(m.number)})`,
+      link: canonicalUrl(siteUrl, `/manifests/${m.slug}/`),
+      guid: canonicalUrl(siteUrl, `/manifests/${m.slug}/`),
+      date: m.date,
+      description: m.description,
+    })),
     ...posts.map((p) => ({
       title: p.title,
       link: canonicalUrl(siteUrl, `/posts/${p.slug}/`),
@@ -1754,6 +2131,10 @@ Site: ${siteUrl}/
 - [RVNA](${siteUrl}/projects/rvna/): Self-hosted issue tracker, service desk, and wiki in one SvelteKit + PostgreSQL 17 app (open-source alternative to Jira, Jira Service Management, and Confluence). Source: https://github.com/WarrDoge/RVNA
 - [OctOps](${siteUrl}/projects/octops/): Like kubectx for Docker over a WireGuard relay — run stock docker on remote Linux hosts with no SSH, no open ports, AI agent skill, and Gobra-verified rules. Source: https://github.com/WarrDoge/OctOps
 
+## Manifests
+
+${manifests.map((m) => `- [${m.title}](${siteUrl}/manifests/${m.slug}/): ${m.description} (Source: ${m.sourceUrl})`).join('\n')}
+
 ## Articles
 
 ${posts.map((p) => `- [${p.title}](${siteUrl}/posts/${p.slug}/): ${p.description}`).join('\n')}
@@ -1775,7 +2156,7 @@ ${highlightedRepos
   await writePage('llms.txt', llmsTxt);
 
   console.log(
-    `Built static site into dist/: ${sitemapEntries.length} canonical URLs (${pageRepos.length} projects, ${posts.length} posts). SITE_URL=${siteUrl}`
+    `Built static site into dist/: ${sitemapEntries.length} canonical URLs (${pageRepos.length} projects, ${manifests.length} manifests, ${posts.length} posts). SITE_URL=${siteUrl}`
   );
 }
 

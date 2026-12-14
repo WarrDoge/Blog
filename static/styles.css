@@ -794,6 +794,339 @@ main {
   flex-wrap: wrap;
 }
 
+/* Manifests */
+.manifesto-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.manifesto-card h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.manifesto-card h3 a {
+  color: var(--ink);
+}
+
+.manifesto-card h3 a:hover {
+  color: var(--accent);
+}
+
+.manifesto-subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  max-width: 66ch;
+}
+
+.manifesto-preview-values {
+  list-style: none;
+  padding: 0.85rem 1rem;
+  margin: 0.25rem 0 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .manifesto-preview-values {
+    grid-template-columns: 1fr;
+  }
+}
+
+.manifesto-preview-values li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--ink-muted);
+}
+
+.manifesto-preview-values strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.manifesto-preview-values .mv-over {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.manifesto-masthead {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.8rem;
+  margin-bottom: 2.25rem;
+}
+
+.manifesto-masthead h1 {
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  margin: 0.7rem 0 0.85rem;
+  max-width: 24ch;
+}
+
+.manifesto-prose {
+  max-width: 74ch;
+}
+
+.manifesto-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.25rem 0 1.85rem;
+}
+
+.manifesto-prose hr + h2 {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Values Tablet (Agile Manifesto-style plaque) */
+.manifesto-tablet {
+  margin: 1.8rem 0 2.2rem;
+  padding: 1.65rem 1.8rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.manifesto-tablet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.manifesto-tablet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.65rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+  margin: 0;
+}
+
+.manifesto-tablet-row:first-child {
+  padding-top: 0.1rem;
+}
+
+.manifesto-tablet-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.1rem;
+}
+
+.mv-left {
+  font-size: clamp(1.12rem, 2.2vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.manifesto-tablet .mv-over {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  padding: 0.08rem 0.42rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+}
+
+.mv-right {
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.manifesto-tablet-closing {
+  margin: 1.15rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border-strong);
+  font-style: italic;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+}
+
+/* Effort split bar */
+.effort-widget {
+  margin: 1.4rem 0 1.25rem;
+  padding: 1rem 1.2rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.effort-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  gap: 2px;
+  margin-bottom: 0.75rem;
+}
+
+.effort-seg {
+  height: 100%;
+}
+
+.effort-seg-0 {
+  background: var(--accent);
+}
+
+.effort-seg-1 {
+  background: var(--ink-muted);
+}
+
+.effort-seg-2 {
+  background: var(--border-strong);
+}
+
+.effort-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .effort-legend {
+    grid-template-columns: 1fr;
+  }
+}
+
+.effort-legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.effort-legend-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.effort-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.effort-share {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  margin-left: auto;
+}
+
+.effort-note {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* Numbered principles */
+.manifesto-prose ol.principles-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1.25rem 0 1.5rem;
+  counter-reset: principle;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.manifesto-prose ol.principles-list > li {
+  counter-increment: principle;
+  position: relative;
+  padding: 0.95rem 1.15rem 0.95rem 3.35rem;
+  margin: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.manifesto-prose ol.principles-list > li::before {
+  content: counter(principle, decimal-leading-zero);
+  position: absolute;
+  left: 1.15rem;
+  top: 1.02rem;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.manifesto-prose ol.principles-list > li > p:last-child {
+  margin-bottom: 0;
+}
+
+.manifesto-prose ol.principles-list > li strong:first-child {
+  display: block;
+  color: var(--ink);
+  font-size: 1.02rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Two Traps cards */
+.traps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 1.75rem;
+}
+
+@media (max-width: 720px) {
+  .traps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.trap-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+}
+
+.trap-card h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.08rem;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.trap-card p:last-child {
+  margin-bottom: 0;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
