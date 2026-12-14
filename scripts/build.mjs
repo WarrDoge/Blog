@@ -1126,9 +1126,9 @@ function enhanceManifestoHtml(html, meta) {
     '$1<ol class="principles-list">'
   );
 
-  // 4. Upgrade paired H3 failure modes under any "Traps" section into side-by-side cards
+  // 4. Upgrade paired H3 failure modes / traps into side-by-side cards
   out = out.replace(
-    /(<h2[^>]*>[^<]*Traps[^<]*<\/h2>\s*(?:<p>[\s\S]*?<\/p>\s*)?)((?:<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>\s*){2})/i,
+    /(<h2[^>]*>[^<]*(?:Traps|Failure [Mm]odes)[^<]*<\/h2>\s*(?:<p>[\s\S]*?<\/p>\s*)?)((?:<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>\s*){2})/i,
     (_, heading, cardsBlock) => {
       const cards = [];
       const cardRe = /(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)/gi;
@@ -1137,6 +1137,20 @@ function enhanceManifestoHtml(html, meta) {
         cards.push(`<div class="trap-card">${m[1]}</div>`);
       }
       return `${heading}<div class="traps-grid">${cards.join('\n')}</div>\n`;
+    }
+  );
+
+  // 5. Upgrade triple H3 scarce resource blocks into a 3-column card grid
+  out = out.replace(
+    /(<h2[^>]*>[^<]*[Rr]esources[^<]*<\/h2>[\s\S]*?)((?:<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>\s*){3})/,
+    (_, intro, cardsBlock) => {
+      const cards = [];
+      const cardRe = /(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)/gi;
+      let m;
+      while ((m = cardRe.exec(cardsBlock)) !== null) {
+        cards.push(`<div class="resource-card">${m[1]}</div>`);
+      }
+      return `${intro}<div class="resources-grid">${cards.join('\n')}</div>\n`;
     }
   );
 
@@ -1617,7 +1631,7 @@ async function main() {
       <span class="badge badge-accent">${manifests.length} Published Manifesto${manifests.length === 1 ? '' : 's'}</span>
       <h1>Manifests</h1>
       <p class="page-lead">
-        Short, opinionated position papers and engineering credos on how we design, scope, and ship software in the post-AI era — inspired by the Agile Manifesto and the Unix tradition.
+        Short engineering manifestos on how we design, scope, and ship software alongside AI agents, in the tradition of the Agile Manifesto and Unix.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="${escapeHtml(manifestsRepoUrl)}" rel="noopener">WarrDoge/Manifests on GitHub ↗</a>
@@ -1715,8 +1729,8 @@ async function main() {
 
         <aside class="repo-banner" aria-label="Manifesto source repository">
           <div>
-            <strong>Canonical Source: ${escapeHtml(config.githubUsername)}/${escapeHtml(config.manifestsRepo || 'Manifests')}</strong>
-            <div style="color:var(--ink-muted);font-size:0.92rem">Manifestos are versioned in plain Markdown on GitHub. Open an issue or PR to challenge a principle.</div>
+            <strong>Source: ${escapeHtml(config.githubUsername)}/${escapeHtml(config.manifestsRepo || 'Manifests')}</strong>
+            <div style="color:var(--ink-muted);font-size:0.92rem">Versioned as plain Markdown on GitHub. Open an issue or PR to push back on any point.</div>
           </div>
           <div class="hero-actions">
             <a class="btn" href="/manifests/">All Manifests</a>
