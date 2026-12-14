@@ -1126,18 +1126,11 @@ function enhanceManifestoHtml(html, meta) {
     '$1<ol class="principles-list">'
   );
 
-  // 4. Upgrade paired H3 failure modes / traps into side-by-side cards
+  // 4. Upgrade paired numbered H3 failure modes / traps into side-by-side cards
   out = out.replace(
-    /(<h2[^>]*>[^<]*(?:Traps|Failure [Mm]odes)[^<]*<\/h2>\s*(?:<p>[\s\S]*?<\/p>\s*)?)((?:<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>\s*){2})/i,
-    (_, heading, cardsBlock) => {
-      const cards = [];
-      const cardRe = /(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)/gi;
-      let m;
-      while ((m = cardRe.exec(cardsBlock)) !== null) {
-        cards.push(`<div class="trap-card">${m[1]}</div>`);
-      }
-      return `${heading}<div class="traps-grid">${cards.join('\n')}</div>\n`;
-    }
+    /(<h3>1\.\s[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>\s*)(<h3>2\.\s[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)/g,
+    (_, first, second) =>
+      `<div class="traps-grid"><div class="trap-card">${first.trim()}</div>\n<div class="trap-card">${second.trim()}</div></div>\n`
   );
 
   // 5. Upgrade triple H3 scarce resource blocks into a 3-column card grid
