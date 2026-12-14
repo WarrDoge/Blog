@@ -1061,7 +1061,7 @@ function renderEffortWidget(effort) {
   const segments = effort
     .map((e, idx) => {
       const pct = (((Number(e.share) || 0) / total) * 100).toFixed(2);
-      return `<div class="effort-seg effort-seg-${idx % 3}" style="width:${pct}%" title="${escapeHtml(e.label)}: ${escapeHtml(e.display || `${e.share}%`)}"></div>`;
+      return `<div class="effort-seg effort-seg-${idx % 4}" style="width:${pct}%" title="${escapeHtml(e.label)}: ${escapeHtml(e.display || `${e.share}%`)}"></div>`;
     })
     .join('');
 
@@ -1069,7 +1069,7 @@ function renderEffortWidget(effort) {
     .map(
       (e, idx) => `<div class="effort-legend-item">
         <div class="effort-legend-head">
-          <span class="effort-swatch effort-seg-${idx % 3}"></span>
+          <span class="effort-swatch effort-seg-${idx % 4}"></span>
           <span>${escapeHtml(e.label)}</span>
           <span class="effort-share">${escapeHtml(e.display || `${e.share}%`)}</span>
         </div>

@@ -997,17 +997,21 @@ main {
 }
 
 .effort-seg-1 {
-  background: var(--ink-muted);
+  background: var(--ink);
 }
 
 .effort-seg-2 {
+  background: var(--ink-muted);
+}
+
+.effort-seg-3 {
   background: var(--border-strong);
 }
 
 .effort-legend {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem 1rem;
 }
 
 @media (max-width: 720px) {
